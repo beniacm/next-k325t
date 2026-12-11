@@ -31,7 +31,7 @@ use UNISIM.VComponents.all;
 entity zxnext_k325t_top is
    generic (
       g_board_issue    : unsigned(3 downto 0)  := X"3";      -- 3 = issue 5 (KS3), 2 = issue 4 (KS2)
-      g_machine_id     : unsigned(7 downto 0)  := X"0A";     -- as the upstream issue 5 top (nextreg 0x00)
+      g_machine_id     : unsigned(7 downto 0)  := X"1A";     -- nextreg 0x00: this board (the original machine: 0x0A)
       RAM_KB           : natural := 1024;
       -- F1 / nextreg 0x02 hard reset: the official board reloads the core from flash.  false = restart
       -- this core's power-on reset instead (JTAG loads); true = IPROG to HARD_RESET_ADDR

@@ -66,7 +66,15 @@ and never enter this repository; card images neither.
   locked to the machine's: 27.043 (48K 50 Hz), 26.654 (128K 50), 26.367 (Pentagon), 26.660 (48K 60),
   26.192 MHz (128K 60), 864x625 / 858x525.  Fixed chains without DRP need 3 stages for the 50 Hz modes
   (12 CMT blocks); one fixed 27.000 MHz clock cannot be frame-locked.
-- Machine id 0x0A and board issue 3, as the upstream issue 5 top.  Firmware 1.46 boots with them.
+- Machine id (nextreg 0x00) 0x1A, not the original machine's 0x0A; board issue 3 as the upstream
+  issue 5 top.  In the core the id only matters for 0xFA (anti-brick boot ROM and reset,
+  zxnext.vhd).  In the firmware (source in the distribution, src/firmware, 1.44; the 1.46 binary has
+  the same table and screen block): the boot screen is chosen by the id's high nibble (boot.c
+  `s[]`, `l = 8896*s[mach_id>>4]`), high nibbles 1-8 = screen 0, the TBBlue screen; the settings
+  editor accepts ids whose low nibble is A (editor.c); the extra-cores and updater modules accept
+  only 0x0A (cores.c, updater.c: "Unsupported machine"), so they do not touch this board's flash;
+  0x08 (EMULATORS) is special-cased in the firmware and in NextZXOS.  Boot bench, same card: 0x0A
+  draws the original machine's logo screen, 0x1A the TBBlue screen.
 - Hard reset (F1, nextreg 0x02): the original board reloads the core from flash.  Generic
   HARD_RESET_IPROG: false (JTAG loads) = restart the power-on reset (config-mode registers keep their
   values: the boot ROM does not run again); true = IPROG to HARD_RESET_ADDR (a flash slot of this core).

@@ -17,6 +17,7 @@
 --   * membrane keyboard, expansion bus, ESP, Pi GPIO, I2C devices, tape: none (inputs idle)
 --   * VGA output removed; HDMI parts (hdmi_frame, encoder) are in the board top
 --   * external reset input (module / button / clock lock) = power-on reset
+--   * machine id (nextreg 0x00) 0x1A instead of the original machine's 0x0A (2026-12-11)
 --
 -- Copyright (C) 2026 next-k325t contributors
 -- SPDX-License-Identifier: GPL-3.0-or-later
@@ -27,7 +28,7 @@ use ieee.std_logic_unsigned.all;
 
 entity zxn_system is
    generic (
-      g_machine_id      : unsigned(7 downto 0)   := X"0A";   -- as the upstream issue 5 top (nextreg 0x00)
+      g_machine_id      : unsigned(7 downto 0)   := X"1A";   -- nextreg 0x00: this board (the original machine: 0x0A)
       g_video_def       : unsigned(2 downto 0)   := "000";
       g_version         : unsigned(7 downto 0)   := X"32";   -- 3.02
       g_sub_version     : unsigned(7 downto 0)   := X"04";   -- .04

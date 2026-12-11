@@ -23,6 +23,7 @@ title, logo or text of its own to the picture, and holds no firmware, ROM or sys
 | system distribution | the official System/Next distribution 26.11a (firmware 1.46, NextZXOS 2.10a), https://gitlab.com/thesmog358/tbblue; not included |
 | bitstream | built from this tree with `k325t/build.sh` (below): configuration data md5 b4a8b76a1a3ad6194aa9b3b2d57560fa (not included) |
 | bridge | core id 6 (STATUS 52), interface version 1 (STATUS 65), capabilities STATUS 51 = 0x80 |
+| machine id | nextreg 0x00 = 0x1A (the original machine reports 0x0A) |
 
 ## Measured on the board (one K325T + Radxa CM3, December 2026)
 
@@ -40,7 +41,8 @@ title, logo or text of its own to the picture, and holds no firmware, ROM or sys
 
 Not measured on the board: the mouse and joysticks; a 60-minute run at the menu, sound, typing and a
 program from the card on the candidate build itself (the items above except the boot count were
-measured on an earlier build of 9 December, before the clock fix).
+measured on an earlier build of 9 December, before the clock fix).  All board results above are from
+builds with machine id 0x0A; the 0x1A build has been run in the boot bench only.
 
 ## Known limits and open questions
 
@@ -151,4 +153,5 @@ says so, otherwise GPL-3.0.
 What we changed against upstream: nothing in `third_party/zxnext`; the board top and machine wrapper
 replace the original board's top level (SRAM -> block RAM, SD card -> emulator, keyboard / mouse /
 joysticks from the module, fixed 28 MHz system clock, HDMI in every video mode, a timed and
-phase-advanced contended 3.5 MHz clock, HDMI audio DC blocker, reset diagnosis counters).
+phase-advanced contended 3.5 MHz clock, HDMI audio DC blocker, reset diagnosis counters, machine id
+0x1A).
