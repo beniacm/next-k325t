@@ -23,7 +23,7 @@ title, logo or text of its own to the picture, and holds no firmware, ROM or sys
 | system distribution | the official System/Next distribution 26.11a (firmware 1.46, NextZXOS 2.10a), https://gitlab.com/thesmog358/tbblue; not included |
 | bitstream | built from this tree with `k325t/build.sh` (below): configuration data md5 b4a8b76a1a3ad6194aa9b3b2d57560fa (not included) |
 | bridge | core id 6 (STATUS 52), interface version 1 (STATUS 65), capabilities STATUS 51 = 0x80 |
-| machine id | nextreg 0x00 = 0x1A (the original machine reports 0x0A) |
+| machine id | nextreg 0x00 = 0x1A |
 
 ## Measured on the board (one K325T + Radxa CM3, December 2026)
 
@@ -72,7 +72,8 @@ waits while the load average or the number of running Vivado processes is high (
 `MAX_VIVADO`).  The candidate build: 2 h 48 min (with two other builds on the same PC), all timing met
 with WNS +0.238 ns and WHS +0.034 ns; 11,138 LUTs, 7,838 registers, 280 of 445 RAMB36, 0 critical
 warnings; `.bit` 4,606,765 bytes.  `ZXN_CPUCLK_BAD=1` builds the broken control,
-`ZXN_PLACE_DIRECTIVE` a second placement.  Details: `doc/k325t_board.md`, `NOTES.md` ("Build").
+`ZXN_PLACE_DIRECTIVE` a second placement.  The core reports machine id 0x1A (nextreg 0x00);
+`ZXN_MACHINE_ID` sets another value.  Details: `doc/k325t_board.md`, `NOTES.md` ("Build").
 
 ## Loading
 

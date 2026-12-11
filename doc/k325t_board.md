@@ -12,7 +12,7 @@ RAM, SD card emulator, PS/2 device, mouse and joystick inputs) + clocks + HDMI +
 
 | block | source | notes |
 |---|---|---|
-| machine | `third_party/zxnext/src` | unchanged; generics as the official issue 5 top (machine id 0x0A, board issue 3, g_option FFF2) |
+| machine | `third_party/zxnext/src` | unchanged; generics as the upstream issue 5 top (board issue 3, g_option FFF2), machine id 0x1A |
 | RAM | `k325t/rtl/zxn_ram.vhd` | block RAM, `RAM_KB` = 1024 (256 RAMB36); the SRAM's one-cycle timing, no wait states |
 | SD card | `third_party/mega65-k325t/sd_emu.vhdl` | SPI-mode SDHC emulator on SD0 (MISO_ON_FALL, CS_GATE, MULTI_READ); SD1 empty |
 | keyboard | `k325t/rtl/zxn_ps2_dev.vhd` | PS/2 set-2 bytes from the module into the core's own PS/2 decoder (keymap, F-keys, NMI keys as official) |
@@ -64,7 +64,8 @@ dc8d764 for the Xilinx HDMI-clock DRP sources, `ZXNEXT_UPSTREAM`).  `ZXN_GENERIC
 SD_SERVICE=0 -generic HDMI_TEST=1"` = the bring-up build (card requests stay in the FPGA, colour bars
 over the left 96 pixels).  Margin targets setup >= +0.2 ns, hold >= +0.03 ns by over-constraint
 (NOTES.md, Build).  ZXN_CPUCLK_BAD=1 builds the deliberately bad control of the contended clock,
-ZXN_PLACE_DIRECTIVE a second placement (NOTES.md, Boot reliability).
+ZXN_PLACE_DIRECTIVE a second placement (NOTES.md, Boot reliability).  ZXN_MACHINE_ID sets the machine id
+(nextreg 0x00, default 0x1A).
 
 ## Tests
 

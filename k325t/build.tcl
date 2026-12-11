@@ -34,6 +34,14 @@ read_xdc $root/k325t/xdc/zxnext_k325t_radxacm3.xdc
 
 set gen {}
 if {[info exists ::env(ZXN_GENERICS)]} { set gen $::env(ZXN_GENERICS) }
+# ZXN_MACHINE_ID: the machine id the core reports in nextreg 0x00 (0..255, e.g. 0x1A); default: the top's
+# generic g_machine_id (0x1A)
+if {[info exists ::env(ZXN_MACHINE_ID)] && $::env(ZXN_MACHINE_ID) ne ""} {
+    if {[catch {scan $::env(ZXN_MACHINE_ID) %i mid} nmid] || $nmid != 1 || $mid < 0 || $mid > 255} {
+        error "ZXN_MACHINE_ID '$::env(ZXN_MACHINE_ID)' is not a number 0..255"
+    }
+    lappend gen -generic g_machine_id=8'b[format %08b $mid]
+}
 synth_design -top zxnext_k325t_top -part $part -include_dirs [list $ck] {*}$gen
 report_utilization -file ${out}_util_synth.rpt
 # implementation-only constraints (the contended cpu clock, see the xdc)
