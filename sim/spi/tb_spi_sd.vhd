@@ -40,7 +40,17 @@ architecture sim of tb_spi_sd is
    signal rbuf_addr : unsigned(8 downto 0);
    signal rbuf_data : std_logic_vector(7 downto 0) := x"00";
    signal srv_lba : unsigned(31 downto 0) := (others => '0');
+   -- the bridge samples req_lba in its own clock domain when it sees rd_req: the LBA must be stable
+   -- for some time before rd_req rises (here: 100 ns, a few bridge clocks plus routing)
+   signal lba_ok  : boolean := true;
 begin
+   process (rd_req)
+   begin
+      if rising_edge(rd_req) and req_lba'last_event < 100 ns then
+         report "   req_lba changed " & time'image(req_lba'last_event) & " before rd_req rose";
+         lba_ok <= false;
+      end if;
+   end process;
    process
    begin
       wait until rising_edge(clk_sd);
@@ -211,6 +221,7 @@ begin
          report "   CMD12 R1 = " & to_hstring(rr(0));
          cs_n <= '1';
       end loop;
+      ok := ok and lba_ok;
       if ok then report "SPI SD PASS"; else report "SPI SD FAIL"; end if;
       done <= true;
       wait for 100 ns;

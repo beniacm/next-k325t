@@ -489,8 +489,11 @@ begin
                 idx <= idx + 1;
               elsif multi_rd = '1' and MULTI_READ then
                 -- CMD18: the next block (the host stops the stream with CMD12, seen as a start bit
-                -- in M_RD_WAIT / M_RD_DATA / M_RD_NEXT)
+                -- in M_RD_WAIT / M_RD_DATA / M_RD_NEXT).  The LBA advances here, a byte time before
+                -- rd_req rises again in M_RD_NEXT: the bridge samples req_lba in its own clock domain
+                -- when it sees the request, so the LBA must not change together with rd_req.
                 rd_req_r <= '0';
+                lba_r    <= lba_r + 1;
                 load_byte(x"FF");
                 mode     <= M_RD_NEXT;
               else
@@ -511,7 +514,6 @@ begin
               tx_sr   <= tx_sr(6 downto 0) & '1';
               tx_left <= tx_left - 1;
             else
-              lba_r    <= lba_r + 1;
               rd_req_r <= '1';
               seq_r    <= seq_r + 1;
               rd_low   <= '0';
