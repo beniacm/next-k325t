@@ -17,9 +17,9 @@ title, logo or text of its own to the picture, and holds no firmware, ROM or sys
 
 | part | version |
 |---|---|
-| this repository | branch `release` |
+| this repository | tag `rig-2026-12-11` |
 | upstream core | https://gitlab.com/SpectrumNext/ZX_Spectrum_Next_FPGA branch `30204`, commit dc8d764 (core 3.02.04); the files used are in `third_party/zxnext`, the build also needs a checkout for the Xilinx HDMI clock files |
-| harness, `rockchip/` daemons | https://github.com/beniacm/mega65-k325t-cm4, the release that adds this core (next release after tag `rig-2026-12-11`) |
+| harness, `rockchip/` daemons | https://github.com/beniacm/mega65-k325t-cm4, tag `rig-2026-12-11b` (the release that adds this core) |
 | system distribution | the official System/Next distribution 26.11a (firmware 1.46, NextZXOS 2.10a), https://gitlab.com/thesmog358/tbblue; not included |
 | bitstream | built from this tree with `k325t/build.sh` (below): configuration data md5 6931c6ea3dd29daaf4328200735a504e, WNS +0.391 ns, WHS +0.101 ns; with `ZXN_PLACE_DIRECTIVE=AltSpreadLogic_medium` efc4c56cbf6d4be6d390fe7fcfaffd4e, +0.257 / +0.102 ns (not included) |
 | bridge | core id 6 (STATUS 52), interface version 1 (STATUS 65), capabilities STATUS 51 = 0x80 |
@@ -91,7 +91,7 @@ next  6  jtag:/root/m65/bit/zxnext_k325t_radxacm3.bit  Next-compatible core
 ```
 
 The module loads it over a JTAG cable on one of the carrier's USB ports: a Xilinx Platform Cable USB
-II, or (with the harness's next release) a Digilent cable through openFPGALoader.  See the harness
+II, or a Digilent cable through openFPGALoader.  See the harness
 README, "Cores loaded over JTAG from the module".  A JTAG core is gone after a power cycle (flash slot
 0 boots).
 

@@ -37,7 +37,7 @@ the module are unused; the build refuses a port on one of them unless it is an i
 ## Module side
 
 Harness repository (https://github.com/beniacm/mega65-k325t-cm4; the Next-compatible core's module
-support comes with its next release): `rockchip/m65io.c` serves core 6 its own card image FILE
+support is in its tag `rig-2026-12-11b`): `rockchip/m65io.c` serves core 6 its own card image FILE
 (`M65_ZXN_IMAGE`, default `/root/m65/zxnext/card.img`; read / write; writes outside it refused with
 SD_WNAK; CMD18 block requests feed the read-ahead).  Core ids m65io does not know get no card, visibly
 (log line, `nocard_*` counters).  `rockchip/m65zxn.py` + `zxnkeys.py`: keys, mouse, pads and the
