@@ -21,7 +21,7 @@ title, logo or text of its own to the picture, and holds no firmware, ROM or sys
 | upstream core | https://gitlab.com/SpectrumNext/ZX_Spectrum_Next_FPGA branch `30204`, commit dc8d764 (core 3.02.04); the files used are in `third_party/zxnext`, the build also needs a checkout for the Xilinx HDMI clock files |
 | harness, `rockchip/` daemons | https://github.com/beniacm/mega65-k325t-cm4, the release that adds this core (next release after tag `rig-2026-12-11`) |
 | system distribution | the official System/Next distribution 26.11a (firmware 1.46, NextZXOS 2.10a), https://gitlab.com/thesmog358/tbblue; not included |
-| bitstream | built from this tree with `k325t/build.sh` (below): configuration data md5 b4a8b76a1a3ad6194aa9b3b2d57560fa (not included) |
+| bitstream | built from this tree with `k325t/build.sh` (below): configuration data md5 6931c6ea3dd29daaf4328200735a504e, WNS +0.391 ns, WHS +0.101 ns; with `ZXN_PLACE_DIRECTIVE=AltSpreadLogic_medium` efc4c56cbf6d4be6d390fe7fcfaffd4e, +0.257 / +0.102 ns (not included) |
 | bridge | core id 6 (STATUS 52), interface version 1 (STATUS 65), capabilities STATUS 51 = 0x80 |
 | machine id | nextreg 0x00 = 0x1A |
 
@@ -33,16 +33,18 @@ title, logo or text of its own to the picture, and holds no firmware, ROM or sys
 - HDMI 720x576 at 50 Hz and 720x480 at 60 Hz, captured stable in the 128K/+3 (50 and 60 Hz), 48K (50
   and 60 Hz) and Pentagon timings; one HDMI pixel per 14 MHz sample (hi-res pixels 1:1), every machine
   line twice.
-- Boot reliability (JTAG loads interleaved, no keys, frames at 25 / 40 s compared with reference
-  frames): the candidate build 10/10 to the NextZXOS welcome, the same design under a second placement
-  10/10, a deliberately broken control (the contended 3.5 MHz clock register placed far from its clock
-  buffer, its hold check removed) 0/10, as predicted before the count.  Builds before the clock fix:
-  5/5, 5/5, 1/5, 0/5.  `NOTES.md`, "Boot reliability".
+- Boot reliability (JTAG loads interleaved, no keys, frames every second to 40 s compared with reference
+  frames): this tree's default build 10/10 to the NextZXOS welcome under each of the two placements
+  (`ZXN_PLACE_DIRECTIVE` unset and `AltSpreadLogic_medium`), with the firmware's generic screen at 3 s
+  and the welcome at 11 s; the same tree with `ZXN_MACHINE_ID=0x0A` 10/10.  On the 0x0A build also:
+  keyboard (the system menu, NextBASIC, `print 6*7` -> 42), switching to the X16 core and back.
+  Earlier builds lost boots to two faults, both fixed and both in `NOTES.md`: an untimed contended
+  3.5 MHz clock ("Boot reliability") and a race in the SD card emulator's multi-block read ("Boot
+  failures: the CMD18 LBA race").
 
-Not measured on the board: the mouse and joysticks; a 60-minute run at the menu, sound, typing and a
-program from the card on the candidate build itself (the items above except the boot count were
-measured on an earlier build of 9 December, before the clock fix).  All board results above are from
-builds with machine id 0x0A; the 0x1A build has been run in the boot bench only.
+Not measured on the board: the mouse and joysticks; a 60-minute run at the menu and sound on this
+tree's builds (BEEP over HDMI audio, a .nex program from the card, own files in CAT, the NMI menu and
+soft reset were measured on builds of 9 December).
 
 ## Known limits and open questions
 
@@ -53,9 +55,13 @@ builds with machine id 0x0A; the 0x1A build has been run in the boot bench only.
 - Hard reset (F1) restarts the core's power-on reset; the core's keymap has no PS/2 key for it, so on
   the board a hard reset means reloading the core.
 - Audio: one build before the clock fix showed short spikes (1-3 samples, about -6144) at machine
-  resets; cause open, probably the untimed contended clock; not yet re-measured on the candidate.
+  resets; cause open, probably the untimed contended clock; not yet re-measured on this tree's builds.
 - After almost every JTAG load of this core the module's m65io reports "requested rate unreliable"
   (good and bad builds alike); not understood.
+- Static timing cannot see every fault of this design (the two boot faults above both met timing).
+  Check a new build with a boot count on the board: a temporary line in the core registry
+  (`nexttest 6 jtag:/root/m65/bit/<file> @list ...`) and about ten loads, each watched to the system's
+  welcome page.
 
 ## Build
 
@@ -69,9 +75,9 @@ ZXNEXT_UPSTREAM=$PWD/zxn-upstream VIVADO=<Vivado>/bin/vivado k325t/build.sh
 
 Output: `build/bit/zxnext_k325t_radxacm3.bit` and the reports.  4 threads at nice 19; the script
 waits while the load average or the number of running Vivado processes is high (`MAX_LOAD`,
-`MAX_VIVADO`).  The candidate build: 2 h 48 min (with two other builds on the same PC), all timing met
-with WNS +0.238 ns and WHS +0.034 ns; 11,138 LUTs, 7,838 registers, 280 of 445 RAMB36, 0 critical
-warnings; `.bit` 4,606,765 bytes.  `ZXN_CPUCLK_BAD=1` builds the broken control,
+`MAX_VIVADO`).  This tree's default build: 45 min (4 threads), all timing met with WNS +0.391 ns and WHS
++0.101 ns; 11,139 LUTs, 7,838 registers, 280 of 445 RAMB36, 0 critical warnings; `.bit` 4,881,869
+bytes.  `ZXN_CPUCLK_BAD=1` builds the broken control,
 `ZXN_PLACE_DIRECTIVE` a second placement.  The core reports machine id 0x1A (nextreg 0x00);
 `ZXN_MACHINE_ID` sets another value.  Details: `doc/k325t_board.md`, `NOTES.md` ("Build").
 

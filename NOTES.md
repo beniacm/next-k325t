@@ -220,6 +220,10 @@ build.
 | default (0x1A), release e7ef9d8, second placement (`ZXN_PLACE_DIRECTIVE=AltSpreadLogic_medium`) | +0.349 ns | +0.103 ns | 11,090 | 7,826 | 4,605,921 | 67f84cbad1b3a4f2ab2afd43227a2383 | 0 of 10 |
 | `ZXN_MACHINE_ID=0x0A`, release 8316f9f | +0.238 ns | +0.034 ns | 11,138 | 7,838 | 4,606,765 | b4a8b76a1a3ad6194aa9b3b2d57560fa (= the fix build) | - |
 | fix build + ECO (id 0x1A) | +0.238 ns | +0.034 ns | 11,140 | 7,838 | 4,606,765 | - | 10 of 10 |
+| default (0x1A), release af64241 (id applied after synthesis) | +0.550 ns | +0.053 ns | 11,159 | 7,838 | 4,440,813 | d5eb9c72e38bb1c5369752fd8af9394b | 0 of 10 |
+| default (0x1A), release 3f0f6f6 (CMD18 fix) | +0.391 ns | +0.101 ns | 11,139 | 7,838 | 4,881,869 | 6931c6ea3dd29daaf4328200735a504e | 10 of 10 |
+| default (0x1A), release 3f0f6f6, second placement | +0.257 ns | +0.102 ns | 11,172 | 7,838 | 5,164,121 | efc4c56cbf6d4be6d390fe7fcfaffd4e | 10 of 10 |
+| `ZXN_MACHINE_ID=0x0A`, release 3f0f6f6 | +0.280 ns | +0.101 ns | 11,154 | 7,838 | 4,967,709 | c1e1d6030a695b4818d62219d522c195 | 10 of 10 |
 
 - Both builds about 35 minutes each (4 threads).
 - Board, default build under the second placement: 0 of 10 loads reached the NextZXOS menu (count criteria
@@ -243,7 +247,39 @@ build.
 - ECO: the fix build's routed design with two LUTs added that set bit 4 of nextreg 0x00 on reads
   (0x0A -> 0x1A); every other cell on its site, only the nets touched by the change re-routed.  Board:
   10 of 10 to the NextZXOS menu, the TBBlue screen in each.  So the default build's failures come from
-  its placement, not from the machine id.  Cause open.
+  its placement, not from the machine id.  Cause: "Boot failures: the CMD18 LBA race" below.
+
+### Boot failures: the CMD18 LBA race (2026-12-11)
+
+- Symptom: after the firmware screen the machine hangs (dark picture, video running, no more card
+  reads) or resets in a loop.  Per load, not per bitstream: the same bitstream booted 3 of 23 times.
+  Failing loads stop after the last file the firmware loads (`/MACHINES/NEXT/enNxtmmc.rom`, read
+  with CMD18) and never read `NEXTZXOS/AUTOEXEC.1ST`.  Timing (all exceptions, and re-timed with the
+  clock definitions only) and the CDC report did not separate good from bad builds.
+- Cause: with MULTI_READ, sd_emu raised `rd_req` and incremented `req_lba` in the same CLK_SD clock
+  (M_RD_NEXT).  rk_bridge copies `req_lba` into its own clock domain every clock without a
+  synchroniser (it assumes the LBA is stable before the request) and matches it against the read-ahead
+  slots one clock after it sees the request.  If the request arrived a bridge clock before a changed
+  LBA bit, the previous block's slot matched and the emulator served a stale sector: corrupt ROM data.
+  The window is the difference of two unconstrained routes (asynchronous clock groups), so it changed
+  with every placement.  Measured on the routed designs, the low LBA bits' delay against `rd_req`
+  (weighted by how often each bit changes): fix 0.03, fix second placement 0.09, bdcb00b 0.15,
+  af64241 0.29, e7ef9d8 0.97 -- the same order as their boot results (10/10, 10/10, 1/5, 3/23, 0/12).
+- Test on the board without a build: the module's read-ahead for CMD18 switched off (m65io
+  `M65IO_NOPF18=1`, one run): the failing af64241 bitstream booted 10 of 10 (3 of 23 with it on).
+- Fix (release 3f0f6f6): the LBA advances when the previous block ends, a byte time before the next
+  request.  `sim/spi` checks that `req_lba` is stable for 100 ns before `rd_req` rises (the old
+  emulator fails it at every CMD18 block).  Board: 10 of 10 under both placements (table above).
+- Board, 3f0f6f6 builds (2026-12-11, rig criteria fixed before the loads): the default id 10 of 10 under
+  both placements (firmware screen at 3 s, welcome at 11 s, 122-124 card reads); 0x0A 10 of 10 (the
+  original logo screen, welcome at 14 s).  On the 0x0A build: SPACE -> system menu, N -> NextBASIC,
+  `print 6*7` -> 42; `core x16` straight from it shows the X16 prompt, then the MEGA65; 20 minutes
+  idle at the system menu (frames every minute): NextZXOS's screen saver from about 4 minutes on,
+  status counters unchanged (3 machine resets, video running).
+- Build times 18-45 min each (4 threads, one build at a time).
+- The machine id is applied after synthesis since release af64241 (`k325t/machine_id.tcl`): a 0x1A
+  synthesis differs from the 0x0A one in about 1,900 cells (the nextreg read multiplexer merges into
+  the cpu logic); with the id applied afterwards every id gets the same netlist plus three LUTs.
 
 ## Flash
 
