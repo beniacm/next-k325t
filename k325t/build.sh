@@ -3,7 +3,7 @@
 #   ZXNEXT_UPSTREAM  (required) clone of https://gitlab.com/SpectrumNext/ZX_Spectrum_Next_FPGA checked out at
 #                    dc8d764 (branch 30204); only its Xilinx HDMI-clock DRP sources are used
 #   ZXN_GENERICS     extra synth_design options, e.g. "-generic HARD_RESET_IPROG=1"
-#   ZXN_MACHINE_ID   machine id in nextreg 0x00 (default 0x1A, the top's generic g_machine_id)
+#   ZXN_MACHINE_ID   machine id in nextreg 0x00 (default 0x1A; applied after synthesis, k325t/machine_id.tcl)
 #   VIVADO, VIVADO_THREADS (4), BITDIR (build/bit), MAX_LOAD (13), MAX_VIVADO (6)
 # Waits while the 1-minute load average is MAX_LOAD or more or MAX_VIVADO or more Vivado processes run,
 # builds at nice 19, keeps the .bit and the reports under $BITDIR, deletes its run directory.

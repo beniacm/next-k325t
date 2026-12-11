@@ -65,7 +65,9 @@ SD_SERVICE=0 -generic HDMI_TEST=1"` = the bring-up build (card requests stay in 
 over the left 96 pixels).  Margin targets setup >= +0.2 ns, hold >= +0.03 ns by over-constraint
 (NOTES.md, Build).  ZXN_CPUCLK_BAD=1 builds the deliberately bad control of the contended clock,
 ZXN_PLACE_DIRECTIVE a second placement (NOTES.md, Boot reliability).  ZXN_MACHINE_ID sets the machine id
-(nextreg 0x00, default 0x1A).
+(nextreg 0x00, default 0x1A).  Synthesis always uses the upstream id 0x0A; `k325t/machine_id.tcl`
+applies the id to the netlist after opt_design (three LUTs in front of the nextreg read register), so
+every id gets the same synthesized netlist (NOTES.md, "Machine id 0x1A builds").
 
 ## Tests
 

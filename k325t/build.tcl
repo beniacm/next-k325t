@@ -34,14 +34,16 @@ read_xdc $root/k325t/xdc/zxnext_k325t_radxacm3.xdc
 
 set gen {}
 if {[info exists ::env(ZXN_GENERICS)]} { set gen $::env(ZXN_GENERICS) }
-# ZXN_MACHINE_ID: the machine id the core reports in nextreg 0x00 (0..255, e.g. 0x1A); default: the top's
-# generic g_machine_id (0x1A)
+# ZXN_MACHINE_ID: the machine id the core reports in nextreg 0x00 (0..255, default 0x1A).  Synthesis
+# always uses the upstream 0x0A; the id is applied to the netlist after opt_design (k325t/machine_id.tcl
+# says why)
+set mid 0x1A
 if {[info exists ::env(ZXN_MACHINE_ID)] && $::env(ZXN_MACHINE_ID) ne ""} {
     if {[catch {scan $::env(ZXN_MACHINE_ID) %i mid} nmid] || $nmid != 1 || $mid < 0 || $mid > 255} {
         error "ZXN_MACHINE_ID '$::env(ZXN_MACHINE_ID)' is not a number 0..255"
     }
-    lappend gen -generic g_machine_id=8'b[format %08b $mid]
 }
+lappend gen -generic g_machine_id=8'b00001010
 synth_design -top zxnext_k325t_top -part $part -include_dirs [list $ck] {*}$gen
 report_utilization -file ${out}_util_synth.rpt
 # implementation-only constraints (the contended cpu clock, see the xdc)
@@ -82,6 +84,8 @@ if {$cpubad} {
 set pd {}
 if {[info exists ::env(ZXN_PLACE_DIRECTIVE)]} { set pd [list -directive $::env(ZXN_PLACE_DIRECTIVE)] }
 opt_design
+source $root/k325t/machine_id.tcl
+zxn_set_machine_id $mid
 place_design {*}$pd
 if {[info exists ::env(ZXN_STOP_AFTER_PLACE)]} {
     report_timing_summary -max_paths 20 -file ${out}_timing_placed.rpt
