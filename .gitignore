@@ -1,0 +1,17 @@
+# build output, simulation work, bitstreams
+/build/
+/sim/out/
+*.bit
+*.bin
+*.mcs
+*.dcp
+*.log
+*.jou
+# never committed: ROMs, firmware, distribution files, card images
+*.rom
+*.FW
+*.fw
+*.TBU
+*.img
+card.sectors
+__pycache__/
