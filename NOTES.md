@@ -212,6 +212,33 @@ Not yet done on the candidate build: 60 minutes at the NextZXOS menu with the st
 every 30 s and the audio captured; sound, typing, a program from the card and a soft reset on this
 build.
 
+### Machine id 0x1A builds (2026-12-11)
+
+| build | WNS | WHS | LUTs | registers | `.bit` bytes | configuration data md5 | board |
+|---|---|---|---|---|---|---|---|
+| default (0x1A), release bdcb00b | +0.375 ns | +0.103 ns | 11,064 | 7,826 | 4,555,669 | 61b970cfa8a607221b2eccef0f121936 | 1 of 5 |
+| `ZXN_MACHINE_ID=0x0A`, release 8316f9f | +0.238 ns | +0.034 ns | 11,138 | 7,838 | 4,606,765 | b4a8b76a1a3ad6194aa9b3b2d57560fa (= the fix build) | - |
+| fix build + ECO (id 0x1A) | +0.238 ns | +0.034 ns | 11,140 | 7,838 | 4,606,765 | - | 10 of 10 |
+
+- Both builds about 35 minutes each (4 threads).
+- Board, default build: 1 of 5 loads reached the NextZXOS menu.  The others: a reset loop, garbage on
+  the screen, a hang on a grey screen, a corrupted firmware screen.  Controls in the same session and
+  with the same card: the fix build 5 of 5, an older 0x0A build 2 of 2.  The firmware showed the
+  TBBlue screen in every load of the default build.
+- Clock check of the failing build's routed design against the relations of "Boot reliability": every
+  relation met as in the fix build; the same register and buffer sites; insertion at the first BUFGMUX
+  6.412 / 2.832 ns (slow / fast) against 6.411 / 2.831 ns.  The c3m5 model does not tell the two
+  builds apart.
+- Other untimed logic (check_timing, the same in both builds): fabric clocks in the PS/2 host engine
+  (`clk_28_div(6)` = the 218 kHz PS/2 clock, `ps2_iobase` edge-triggered handshakes), the Pi I2S
+  enables `nr_a2_pi_i2s_ctl(7..6)`, 78 unconstrained endpoints (PS/2 host engine and Pi I2S slave).
+  Defined retroactively, the PS/2 clock shows hold violations into it in both builds (3 endpoints,
+  -0.889 / -0.348 ns): it does not tell the two builds apart either.
+- ECO: the fix build's routed design with two LUTs added that set bit 4 of nextreg 0x00 on reads
+  (0x0A -> 0x1A); every other cell on its site, only the nets touched by the change re-routed.  Board:
+  10 of 10 to the NextZXOS menu, the TBBlue screen in each.  So the default build's failures come from
+  its placement, not from the machine id.  Cause open.
+
 ## Flash
 
 S25FL128L, 16 MB.  Slot 0 at 0x000000 = MEGA65 (about 7.83 MB), slot 1 at 0x800000 = X16 (4 KB of
